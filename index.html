@@ -6125,17 +6125,17 @@ const cityWall=mesh(unitPlane,new T.ShaderMaterial({
       c=mix(c,vec3(.021,.067,.112),.228*smoothstep(.18,.705,length(v-.5)));
       c=mix(c,vec3(.028,.074,.126),.26*smoothstep(.75,1.,v.y));
       c=mix(c,vec3(.01,.026,.05),.44*(1.-smoothstep(0.,.30,v.y)));
-      float skyBand=smoothstep(.53,.73,uv.y)*(1.-smoothstep(.14,.35,rawPeak));
+      float skyBand=smoothstep(.58,.75,uv.y)*(1.-smoothstep(.13,.32,rawPeak));
       float drift=uv.x*5.1+sin(uv.x*2.6-skyTime*.105)*.55;
-      float hem=.665+.048*sin(uv.x*4.3+skyTime*.125)+.025*cos(uv.x*8.1-skyTime*.18);
+      float hem=.725+.045*sin(uv.x*4.3+skyTime*.125)+.024*cos(uv.x*8.1-skyTime*.18);
       float rise=uv.y-hem;
-      float curtain=smoothstep(-.09,.024,rise)*exp(-7.8*max(0.,rise));
-      float folds=.52+.28*sin(drift*5.5+skyTime*.27+sin(uv.y*9.)*.7)+.20*cos(drift*9.6-skyTime*.34);
+      float curtain=smoothstep(-.095,.028,rise)*exp(-5.4*max(0.,rise));
+      float folds=.48+.30*sin(drift*5.5+skyTime*.27+sin(uv.y*9.)*.7)+.22*cos(drift*9.6-skyTime*.34);
       float fold2=.5+.5*sin(uv.x*17.5-skyTime*.19+uv.y*4.2);
-      float breath=.79+.21*sin(skyTime*.31+uv.x*3.2);
-      vec3 aurora=mix(vec3(.16,.68,.57),vec3(.97,.79,.44),smoothstep(.01,.16,rise)*.64+.26*fold2);
-      aurora=mix(aurora,vec3(.30,.57,.84),.24*(1.-folds));
-      c+=aurora*(skyBand*curtain*folds*breath*.33);
+      float breath=.82+.18*sin(skyTime*.31+uv.x*3.2);
+      vec3 aurora=mix(vec3(.14,.72,.58),vec3(.98,.80,.43),smoothstep(.01,.18,rise)*.62+.26*fold2);
+      aurora=mix(aurora,vec3(.28,.58,.86),.24*(1.-folds));
+      c+=aurora*(skyBand*curtain*folds*breath*.46);
       gl_FragColor=vec4(c,fade);
     }`
 }),winterSky)
@@ -6285,14 +6285,14 @@ const winterShots=Array.from({length:16},()=>{
           return;
         }
         float hit=spark.x;
-        float active=step(hit,head);
+        float born=step(hit,head);
         float localAge=max(0.,age-hit*.88);
         p=meteorPos(hit);
         float spread=(spark.y-.5)*.038;
         p.x+=spread/max(.4,aspect)+sin(localAge*5.+spark.z*19.)*.008;
         p.y+=(spark.z-.5)*.026-localAge*localAge*.065;
         float tw=.62+.38*sin(age*14.+spark.y*43.);
-        vAlpha=active*tw*smoothstep(0.,.06,localAge)*(1.-smoothstep(.35,1.25,localAge));
+        vAlpha=born*tw*smoothstep(0.,.06,localAge)*(1.-smoothstep(.35,1.25,localAge));
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,0.,1.);
         gl_PointSize=clamp(px*(5.5+8.5*spark.z),2.,34.);
       }`,
@@ -6448,14 +6448,14 @@ const sleighFlight=(()=>{
         float halo=.25*(texture2D(art,vUv+tx).a+texture2D(art,vUv-tx).a+
                         texture2D(art,vUv+vec2(tx.x,-tx.y)).a+texture2D(art,vUv+vec2(-tx.x,tx.y)).a);
         if(ink<.01&&halo<.01)discard;
-        float grain=.5+.5*sin(vUv.x*430.+age*9.)*cos(vUv.y*140.-age*7.);
-        float sparkle=.72+.55*pow(grain,3.);
-        float mask=ink*(.62+.48*sparkle)+.52*halo*(1.-ink*.55);
-        vec3 gold=mix(vec3(1.,.69,.28),vec3(1.,.94,.75),clamp(ink*.72+.28*grain,0.,1.));
+        float grain=.5+.5*sin(vUv.x*460.+age*9.)*cos(vUv.y*150.-age*7.);
+        float rim=ink*(1.-.48*smoothstep(.55,.98,ink));
+        float mask=rim*.78+ink*pow(grain,3.)*.62+.42*halo*(1.-ink*.6);
+        vec3 gold=mix(vec3(.98,.66,.24),vec3(1.,.90,.62),clamp(rim*.65+.35*grain,0.,1.));
         // Subtle warm ruby-amber glow at Rudolph's nose tip (lead reindeer snout)
         float nose=exp(-2200.*dot(vUv-vec2(.938,.585),vUv-vec2(.938,.585)));
         vec3 col=mix(gold,vec3(1.,.38,.22),clamp(nose*1.6,0.,1.));
-        float a=amount*vFade*min(1.15,mask+nose*.85)*throughWindow();
+        float a=amount*vFade*min(.96,mask+nose*.85)*throughWindow();
         gl_FragColor=vec4(col,a);
       }`
   }))
@@ -6533,7 +6533,7 @@ function launchWinterSky(ndc){
     sleighFlight.dir=sleighFlight.dir<0&&skySerial>4?1:-1
     if(skySerial===3)sleighFlight.dir=-1 // First appearance glides right-to-left like classic Christmas postcard
     sleighFlight.u.dir.value=sleighFlight.dir
-    sleighFlight.u.height.value=clamp(.48+Math.random()*.11,.45,.62)
+    sleighFlight.u.height.value=clamp(.58+Math.random()*.07,.57,.66)
     skyCombo=0
   }
 }
